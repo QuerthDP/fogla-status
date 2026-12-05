@@ -1,0 +1,10 @@
+{
+    "name": "fogla-status",
+    "compatibility_date": "2026-12-01",
+    "assets": {
+        "directory": "./dist"
+    },
+    "routes": [
+        { "pattern": "status.fogla.app", "custom_domain": true }
+    ]
+}
