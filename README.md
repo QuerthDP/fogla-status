@@ -9,5 +9,5 @@ expected back.
   can't reach Cloudflare, the page says the status is unknown.
 - **Page:** `render.mjs` writes it as one static HTML file into `dist/`, with `site/leaf.svg`. A Worker with static
   files only serves it, so it stays up when the account's daily limits are used up.
-- **Schedule:** `.github/workflows/status.yml` runs the check and deploys the page every half hour (on the hour
-  and at half past), on every push to `main`, and by hand.
+- **Schedule:** `.github/workflows/status.yml` runs the check and deploys the page every half hour (at 17 and 47
+  minutes past the hour), on every push to `main`, and by hand.
