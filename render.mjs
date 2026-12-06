@@ -10,7 +10,7 @@ function escape(text) {
     return text.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 }
 
-function when(date, zone, withDay) {
+function when(date, zone) {
     const read = (timeZone) => {
         const parts = new Intl.DateTimeFormat("en-GB", {
             timeZone,
@@ -22,21 +22,18 @@ function when(date, zone, withDay) {
         }).formatToParts(date);
         const part = (type) => parts.find((p) => p.type === type).value;
         return {
-            time: `${part("hour")}:${part("minute")}`,
-            day: `${part("day")} ${part("month")}`,
+            at: `${part("hour")}:${part("minute")}, ${part("day")} ${part("month")}`,
             offset: part("timeZoneName").replace("GMT", "UTC").replace(/^UTC\+0$/, "UTC"),
         };
     };
     const local = read(zone);
     const utc = read("UTC");
-    const show = (at, day) => (day ? `${at.time}, ${at.day}` : at.time);
-    if (local.offset === "UTC") return `${show(utc, withDay)} UTC`;
-    const day = withDay || utc.day !== local.day;
-    return `${show(local, day)} ${local.offset} (${show(utc, day)} UTC)`;
+    if (local.offset === "UTC") return `${utc.at} UTC`;
+    return `${local.at} ${local.offset} (${utc.at} UTC)`;
 }
 
-function time(date, withDay) {
-    return `<time datetime="${date.toISOString()}"${withDay ? " data-day" : ""}>${when(date, WARSAW, withDay)}</time>`;
+function time(date) {
+    return `<time datetime="${date.toISOString()}">${when(date, WARSAW)}</time>`;
 }
 
 export function render({ state, causes, back, checked }) {
@@ -45,7 +42,7 @@ export function render({ state, causes, back, checked }) {
     if (state === "down") {
         details.push(
             back
-                ? `<p>Expected back at ${time(back, false)}.</p>`
+                ? `<p>Expected back at ${time(back)}.</p>`
                 : "<p>There's no expected time yet.</p>",
         );
     }
@@ -165,14 +162,14 @@ export function render({ state, causes, back, checked }) {
         <section class="status ${state}">
             <h2>${HEADLINES[state]}</h2>
             ${details.join("\n            ")}
-            <p class="checked">Last checked ${time(checked, true)}.</p>
+            <p class="checked">Last checked ${time(checked)}.</p>
             <p class="stale" hidden>This was more than an hour and a half ago, so it may be out of date.</p>
         </section>
     </main>
     <script>
         ${when.toString()}
         for (const t of document.querySelectorAll("time")) {
-            t.textContent = when(new Date(t.dateTime), undefined, t.hasAttribute("data-day"));
+            t.textContent = when(new Date(t.dateTime));
         }
         const checked = new Date(document.querySelector(".checked time").dateTime);
         if (Date.now() - checked > 90 * 60 * 1000) document.querySelector(".stale").hidden = false;
